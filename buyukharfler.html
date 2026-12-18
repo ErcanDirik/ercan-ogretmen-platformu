@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Büyümesi Gereken Harfler - Mobil</title>
+  <style>
+    /* =====================================================================
+       1. TEMEL SIFIRLAMA VE MOBİL TAM EKRAN DÜZENİ
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 55%, #dcfce7 100%);
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+    }
+
+    /* =====================================================================
+       2. ÜST BİLGİ ÇUBUĞU (BAŞLIK, SKOR, KALAN HARF VE İLERLEME)
+       ===================================================================== */
+    .app-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 3px solid #bae6fd;
+      padding: 10px 14px 8px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #d97706;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(15px, 4.2vw, 19px);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .sound-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stat-score {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .stat-remaining {
+      background: #e0f2fe;
+      border: 2px solid #38bdf8;
+      color: #0369a1;
+    }
+
+    .stat-remaining.done {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .stat-level {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: #334155;
+    }
+
+    /* İlerleme Çubuğu */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* =====================================================================
+       3. ORTA ALAN: FERAH METİN KARTI
+       ===================================================================== */
+    .game-main {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .text-card {
+      width: 100%;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .text-words {
+      text-align: center;
+      font-size: clamp(22px, 5.8vw, 32px);
+      line-height: 1.85;
+      color: #1e293b;
+      font-weight: 600;
+      word-spacing: 2px;
+    }
+
+    .word-span {
+      display: inline-block;
+      padding: 3px 8px;
+      margin: 3px 2px;
+      border-radius: 12px;
+      border: 3px dashed transparent;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    /* Sürüklenen harf kelimenin üzerindeyken vurgu */
+    .word-span.drag-over {
+      background-color: #fef08a;
+      border-color: #f59e0b;
+      transform: scale(1.1);
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Doğru bırakılan kelime */
+    .word-span.solved {
+      background: linear-gradient(180deg, #dcfce7, #bbf7d0);
+      border: 3px solid #22c55e;
+      color: #14532d;
+      font-weight: 900;
+      animation: popSolve 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .first-word-highlight {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      color: #166534;
+    }
+
+    .hint-badge {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       4. ALT KISIM: PARMAK DOSTU 2x3 HARF KUTULARI
+       ===================================================================== */
+    .bank-wrapper {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
+    .letter-bank {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .letter-tile {
+      height: clamp(58px, 11vh, 76px);
+      border-radius: 18px;
+      border: 3px solid #ffffff;
+      color: #ffffff;
+      font-size: clamp(28px, 7.5vw, 38px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2), 0 6px 12px rgba(15, 23, 42, 0.14);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .tile-c0 { background: linear-gradient(180deg, #fb7185, #e11d48); }
+    .tile-c1 { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .tile-c2 { background: linear-gradient(180deg, #c084fc, #7e22ce); }
+    .tile-c3 { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .tile-c4 { background: linear-gradient(180deg, #f472b6, #db2777); }
+    .tile-c5 { background: linear-gradient(180deg, #fb923c, #ea580c); }
+
+    .letter-tile.dragging-source {
+      opacity: 0.28;
+      transform: scale(0.92);
+    }
+
+    .letter-tile.used {
+      opacity: 0.22;
+      pointer-events: none;
+      transform: scale(0.9);
+      box-shadow: none;
+      filter: grayscale(0.75);
+    }
+
+    /* Parmağın üzerinde ofsetli yüzen sürükleme klonu */
+    .floating-clone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 20px;
+      border: 4px solid #fde047;
+      color: #ffffff;
+      font-size: 40px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%) scale(1.16);
+      will-change: left, top;
+    }
+
+    /* =====================================================================
+       5. ANİMASYONLAR
+       ===================================================================== */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-5px) rotate(-2deg); }
+      80% { transform: translateX(5px) rotate(2deg); }
+    }
+
+    .shake {
+      animation: shake 0.38s ease;
+    }
+
+    @keyframes popSolve {
+      0% { transform: scale(0.78); background: #fde047; }
+      55% { transform: scale(1.2); background: #4ade80; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes modalIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =====================================================================
+       6. TUR SONU KUTLAMA VE KURAL AÇIKLAMA MODALI
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 5000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border: 4px solid #fbbf24;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+      animation: modalIn 0.3s ease;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .corrected-box {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 19px;
+      line-height: 1.65;
+      color: #1e293b;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .corrected-word {
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    .rule-box {
+      background: #fef9c3;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #713f12;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      box-shadow: 0 5px 0 #15803d;
+      cursor: pointer;
+    }
+
+    .modal-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    /* CSS Konfeti */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6000;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+    }
+
+    /* Yatay (landscape) küçük telefon ekranları için kompakt uyum */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .app-header { padding: 6px 12px; }
+      .header-top { margin-bottom: 4px; }
+      .status-row { margin-bottom: 4px; }
+      .game-main { padding: 6px 12px; }
+      .text-card { padding: 10px 14px; }
+      .text-words { font-size: 20px; line-height: 1.5; }
+      .hint-badge { margin-top: 6px; padding: 3px 10px; font-size: 12px; }
+      .bank-wrapper { padding: 6px 12px 8px; }
+      .letter-bank { grid-template-columns: repeat(6, 1fr); padding: 8px; gap: 8px; }
+      .letter-tile { height: 48px; font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CSS KONFETİ KATMANI -->
+  <div class="confetti-layer" id="confetti-layer"></div>
+
+  <!-- ÜST BİLGİ ÇUBUĞU -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">Aa</div>
+        <h1 class="brand-title">Büyümesi Gereken Harfler</h1>
+      </div>
+      <button type="button" id="sound-btn" class="sound-btn" aria-label="Sesi Aç/Kapat">🔊</button>
+    </div>
+
+    <div class="status-row">
+      <div class="stat-pill stat-score">⭐ <span id="score-val">0</span></div>
+      <div class="stat-pill stat-remaining" id="remaining-pill"><span id="remaining-val">3</span> Harf kaldı</div>
+      <div class="stat-pill stat-level" id="level-val">1/12</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- ORTA ALAN: METİN KARTI -->
+  <main class="game-main">
+    <section class="text-card" aria-label="Metin Kartı">
+      <div class="text-words" id="text-words"></div>
+      <div class="hint-badge">Harfi parmağınla yanlış kelimenin üzerine sürükle ☝️</div>
+    </section>
+  </main>
+
+  <!-- ALT ALAN: 6'LI BÜYÜK HARF KUTULARI -->
+  <footer class="bank-wrapper">
+    <div class="letter-bank" id="letter-bank"></div>
+  </footer>
+
+  <!-- TUR SONU / KURAL ÖZETİ MODALI -->
+  <div class="modal-backdrop" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">🎉 Harikasın!</h2>
+      <div class="corrected-box" id="corrected-box"></div>
+      <div class="rule-box" id="rule-box"></div>
+      <button type="button" class="modal-btn" id="next-btn">Sonraki Metin ➡️</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. TÜRKÇE BÜYÜK HARF DÖNÜŞÜMÜ
+       ===================================================================== */
+    function toTurkishUpper(ch) {
+      var map = { 'i': 'İ', 'ı': 'I', 'ö': 'Ö', 'ü': 'Ü', 'ç': 'Ç', 'ş': 'Ş', 'ğ': 'Ğ' };
+      return map[ch] || ch.toUpperCase();
+    }
+
+    function capitalizeTurkish(word) {
+      if (!word) return "";
+      return toTurkishUpper(word.charAt(0)) + word.slice(1);
+    }
+
+    /* =====================================================================
+       2. 12 ADET 2. SINIF TÜRKÇE METNİ
+       ===================================================================== */
+    var LEVELS = [
+      {
+        words: [
+          { text: "Çantamı", firstBox: true },
+          { text: "okulda" },
+          { text: "unuttum." },
+          { text: "öğretmenim", target: true },
+          { text: "aylin", target: true },
+          { text: "çantayı" },
+          { text: "sınıfta" },
+          { text: "buldu." },
+          { text: "ertesi", target: true },
+          { text: "gün" },
+          { text: "bana" },
+          { text: "verdi." }
+        ],
+        bank: ["M", "Ç", "Ö", "G", "A", "E"],
+        rule: "Noktadan sonra yeni cümle başladığı için 'Öğretmenim' ve 'Ertesi', özel isim olduğu için 'Aylin' büyük yazılır."
+      },
+      {
+        words: [
+          { text: "Bahçede", firstBox: true },
+          { text: "sevimli" },
+          { text: "kedimiz" },
+          { text: "pamuk", target: true },
+          { text: "oynuyor." },
+          { text: "birden", target: true },
+          { text: "ağaca" },
+          { text: "tırmandı." },
+          { text: "kardeşim", target: true },
+          { text: "ona" },
+          { text: "süt" },
+          { text: "verdi." }
+        ],
+        bank: ["P", "S", "B", "D", "K", "T"],
+        rule: "Hayvanlara verilen özel adlar (Pamuk) ve noktadan sonraki cümle başları (Birden, Kardeşim) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Yaz", firstBox: true },
+          { text: "tatilinde" },
+          { text: "ailemle" },
+          { text: "ankara", target: true },
+          { text: "gezisine" },
+          { text: "gittik." },
+          { text: "orada", target: true },
+          { text: "müzeleri" },
+          { text: "gezdik." },
+          { text: "sonra", target: true },
+          { text: "parkta" },
+          { text: "dinlendik." }
+        ],
+        bank: ["Y", "A", "M", "O", "Z", "S"],
+        rule: "Şehir adları özel isimdir (Ankara) ve noktadan sonra yeni cümleler (Orada, Sonra) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Bugün", firstBox: true },
+          { text: "okulumuzda" },
+          { text: "cumhuriyet", target: true },
+          { text: "bayramını", target: true },
+          { text: "kutladık." },
+          { text: "zeynep", target: true },
+          { text: "güzel" },
+          { text: "bir" },
+          { text: "şiir" },
+          { text: "okudu." }
+        ],
+        bank: ["C", "Ş", "B", "K", "Z", "G"],
+        rule: "Milli bayram adlarının her kelimesi (Cumhuriyet Bayramını) ve insan isimleri (Zeynep) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Dedemin", firstBox: true },
+          { text: "bahçesinde" },
+          { text: "karabaş", target: true },
+          { text: "adında" },
+          { text: "bir" },
+          { text: "köpek" },
+          { text: "var." },
+          { text: "sabahları", target: true },
+          { text: "bizi" },
+          { text: "karşılıyor." },
+          { text: "onu", target: true },
+          { text: "çok" },
+          { text: "seviyoruz." }
+        ],
+        bank: ["D", "K", "Ç", "S", "B", "O"],
+        rule: "Hayvanlara takılan özel isimler (Karabaş) ve cümle başları (Sabahları, Onu) büyük harfle yazılır."
+      },
+      {
+        words: [
+          { text: "Arkadaşım", firstBox: true },
+          { text: "emir", target: true },
+          { text: "geçen" },
+          { text: "hafta" },
+          { text: "istanbul'dan", target: true },
+          { text: "döndü." },
+          { text: "bana", target: true },
+          { text: "güzel" },
+          { text: "bir" },
+          { text: "kitap" },
+          { text: "getirmiş." }
+        ],
+        bank: ["E", "G", "İ", "H", "B", "K"],
+        rule: "Kişi adları (Emir), şehir adları (İstanbul'dan) ve noktadan sonra cümle başları (Bana) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Çocuk", firstBox: true },
+          { text: "bayramını" },
+          { text: "bize" },
+          { text: "atatürk", target: true },
+          { text: "armağan" },
+          { text: "etti." },
+          { text: "sınıfımızı", target: true },
+          { text: "balonlarla" },
+          { text: "süsledik." },
+          { text: "hep", target: true },
+          { text: "birlikte" },
+          { text: "şarkı" },
+          { text: "söyledik." }
+        ],
+        bank: ["Ç", "A", "B", "S", "Ş", "H"],
+        rule: "Özel isimler (Atatürk) ve noktadan sonra başlayan yeni cümleler (Sınıfımızı, Hep) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Bizim", firstBox: true },
+          { text: "güzel" },
+          { text: "ülkemizin" },
+          { text: "adı" },
+          { text: "türkiye'dir.", target: true },
+          { text: "konuştuğumuz", target: true },
+          { text: "dil" },
+          { text: "türkçe", target: true },
+          { text: "olarak" },
+          { text: "bilinir." }
+        ],
+        bank: ["T", "Ü", "K", "D", "T", "B"],
+        rule: "Ülke isimleri (Türkiye'dir), dil isimleri (Türkçe) ve cümle başları (Konuştuğumuz) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Mavi", firstBox: true },
+          { text: "kuşumuz" },
+          { text: "boncuk", target: true },
+          { text: "kafesinde" },
+          { text: "ötüyor." },
+          { text: "annem", target: true },
+          { text: "ona" },
+          { text: "taze" },
+          { text: "yem" },
+          { text: "koydu." },
+          { text: "hemen", target: true },
+          { text: "suyunu" },
+          { text: "içti." }
+        ],
+        bank: ["M", "B", "Y", "A", "K", "H"],
+        rule: "Evcil hayvan isimleri (Boncuk) ve noktadan sonraki cümle başları (Annem, Hemen) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Teyzem", firstBox: true },
+          { text: "elif", target: true },
+          { text: "bu" },
+          { text: "yaz" },
+          { text: "izmir'de", target: true },
+          { text: "tatil" },
+          { text: "yaptı." },
+          { text: "denizde", target: true },
+          { text: "bol" },
+          { text: "bol" },
+          { text: "yüzdü." }
+        ],
+        bank: ["T", "E", "Y", "İ", "B", "D"],
+        rule: "Kişi adları (Elif), şehir adları (İzmir'de) ve yeni cümle başları (Denizde) büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Dün", firstBox: true },
+          { text: "sınıfça" },
+          { text: "kütüphaneye" },
+          { text: "gittik." },
+          { text: "merve", target: true },
+          { text: "masal" },
+          { text: "kitabı" },
+          { text: "seçti." },
+          { text: "can", target: true },
+          { text: "ise" },
+          { text: "uzay" },
+          { text: "kitabını" },
+          { text: "okudu." },
+          { text: "çok", target: true },
+          { text: "eğlendik." }
+        ],
+        bank: ["M", "S", "C", "U", "Ç", "K"],
+        rule: "Noktadan sonra başlayan cümleler ve özel isimler (Merve, Can, Çok) her zaman büyük harfle başlar."
+      },
+      {
+        words: [
+          { text: "Teneffüste", firstBox: true },
+          { text: "bahçede" },
+          { text: "yakantop" },
+          { text: "oynadık." },
+          { text: "selin", target: true },
+          { text: "topu" },
+          { text: "hızlı" },
+          { text: "attı." },
+          { text: "oyun", target: true },
+          { text: "bitince" },
+          { text: "zil" },
+          { text: "çaldı." },
+          { text: "hepimiz", target: true },
+          { text: "sınıfa" },
+          { text: "koştuk." }
+        ],
+        bank: ["B", "S", "Z", "O", "K", "H"],
+        rule: "Özel isimler (Selin) ve cümle başları (Oyun, Hepimiz) büyük harfle başlar."
+      }
+    ];
+
+    /* =====================================================================
+       3. OYUN DEĞİŞKENLERİ VE WEB AUDIO API SES MOTORU
+       ===================================================================== */
+    var currentIndex = 0;
+    var score = 0;
+    var solvedCount = 0;
+    var totalTargets = 3;
+    var soundOn = true;
+    var audioCtx = null;
+
+    var FINGER_OFFSET_Y = 58; // Parmağın harfi kapatmaması için yukarı kaydırma
+
+    function playSound(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        var now = audioCtx.currentTime;
+        if (type === "correct") {
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(523.25, now);
+          o.frequency.setValueAtTime(659.25, now + 0.07);
+          o.frequency.setValueAtTime(783.99, now + 0.14);
+          g.gain.setValueAtTime(0.22, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now);
+          o.stop(now + 0.34);
+        } else if (type === "wrong") {
+          var ow = audioCtx.createOscillator();
+          var gw = audioCtx.createGain();
+          ow.type = "sine";
+          ow.frequency.setValueAtTime(220, now);
+          ow.frequency.linearRampToValueAtTime(165, now + 0.18);
+          gw.gain.setValueAtTime(0.16, now);
+          gw.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          ow.connect(gw);
+          gw.connect(audioCtx.destination);
+          ow.start(now);
+          ow.stop(now + 0.22);
+        } else if (type === "win") {
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          for (var i = 0; i < notes.length; i++) {
+            var on = audioCtx.createOscillator();
+            var gn = audioCtx.createGain();
+            on.type = "triangle";
+            on.frequency.setValueAtTime(notes[i], now + i * 0.08);
+            gn.gain.setValueAtTime(0.18, now + i * 0.08);
+            gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+            on.connect(gn);
+            gn.connect(audioCtx.destination);
+            on.start(now + i * 0.08);
+            on.stop(now + i * 0.08 + 0.34);
+          }
+        }
+      } catch (e) {
+        // Ses desteklenmiyorsa sessizce devam et
+      }
+    }
+
+    /* =====================================================================
+       4. SEVİYEYİ YÜKLEME VE EKRANA ÇİZME
+       ===================================================================== */
+    function loadLevel(idx) {
+      cleanupDrag();
+      currentIndex = idx % LEVELS.length;
+      var level = LEVELS[currentIndex];
+      solvedCount = 0;
+      totalTargets = level.words.filter(function (w) { return w.target; }).length;
+
+      document.getElementById("summary-modal").classList.remove("open");
+      document.getElementById("level-val").textContent = (currentIndex + 1) + "/" + LEVELS.length;
+      document.getElementById("progress-fill").style.width = (((currentIndex + 1) / LEVELS.length) * 100) + "%";
+      updateRemainingUI();
+
+      // Metin kelimelerini oluştur
+      var wordsEl = document.getElementById("text-words");
+      wordsEl.innerHTML = "";
+      for (var i = 0; i < level.words.length; i++) {
+        var w = level.words[i];
+        var span = document.createElement("span");
+        span.className = "word-span";
+        span.setAttribute("data-idx", i);
+
+        if (w.firstBox) {
+          span.innerHTML = '<span class="first-word-highlight">' + w.text + '</span>';
+        } else {
+          span.textContent = w.text;
+        }
+        wordsEl.appendChild(span);
+        wordsEl.appendChild(document.createTextNode(" "));
+      }
+
+      // Alt harf kutularını oluştur
+      var bankEl = document.getElementById("letter-bank");
+      bankEl.innerHTML = "";
+      for (var b = 0; b < level.bank.length; b++) {
+        var ch = level.bank[b];
+        var tile = document.createElement("div");
+        tile.className = "letter-tile tile-c" + (b % 6);
+        tile.textContent = ch;
+        tile.setAttribute("data-letter", ch);
+        tile.setAttribute("data-color", "tile-c" + (b % 6));
+        bankEl.appendChild(tile);
+      }
+    }
+
+    function updateRemainingUI() {
+      var left = totalTargets - solvedCount;
+      var remPill = document.getElementById("remaining-pill");
+      if (left <= 0) {
+        remPill.classList.add("done");
+        remPill.innerHTML = "<span>Harika! Tamamlandı 🎉</span>";
+      } else {
+        remPill.classList.remove("done");
+        remPill.innerHTML = '<span id="remaining-val">' + left + '</span> Harf kaldı';
+      }
+    }
+
+    /* =====================================================================
+       5. SÜRÜKLE-BIRAK (POINTER EVENTS + PARMAK OFSETİ)
+       ===================================================================== */
+    var dragState = null;
+
+    function cleanupDrag() {
+      if (!dragState) return;
+      if (dragState.clone && dragState.clone.parentNode) {
+        dragState.clone.parentNode.removeChild(dragState.clone);
+      }
+      if (dragState.sourceTile) {
+        dragState.sourceTile.classList.remove("dragging-source");
+      }
+      if (dragState.hoveredWord) {
+        dragState.hoveredWord.classList.remove("drag-over");
+      }
+      dragState = null;
+    }
+
+    function findWordAt(x, y) {
+      var spans = document.querySelectorAll("#text-words .word-span");
+      for (var i = 0; i < spans.length; i++) {
+        var r = spans[i].getBoundingClientRect();
+        // Parmakla bırakmayı kolaylaştırmak için +8px tolerans
+        if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) {
+          return spans[i];
+        }
+      }
+      return null;
+    }
+
+    document.getElementById("letter-bank").addEventListener("pointerdown", function (e) {
+      var tile = e.target.closest(".letter-tile");
+      if (!tile || tile.classList.contains("used") || dragState) return;
+
+      e.preventDefault();
+      var rect = tile.getBoundingClientRect();
+      var letter = tile.getAttribute("data-letter");
+      var colorClass = tile.getAttribute("data-color");
+
+      var visualX = e.clientX;
+      var visualY = e.clientY - FINGER_OFFSET_Y;
+
+      var clone = document.createElement("div");
+      clone.className = "floating-clone " + colorClass;
+      clone.textContent = letter;
+      clone.style.width = Math.max(rect.width, 68) + "px";
+      clone.style.height = Math.max(rect.height, 64) + "px";
+      clone.style.left = visualX + "px";
+      clone.style.top = visualY + "px";
+      document.body.appendChild(clone);
+
+      tile.classList.add("dragging-source");
+
+      dragState = {
+        pointerId: e.pointerId,
+        letter: letter,
+        sourceTile: tile,
+        clone: clone,
+        hoveredWord: null
+      };
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      e.preventDefault();
+
+      var visualX = e.clientX;
+      var visualY = e.clientY - FINGER_OFFSET_Y;
+
+      dragState.clone.style.left = visualX + "px";
+      dragState.clone.style.top = visualY + "px";
+
+      var wordEl = findWordAt(visualX, visualY);
+      if (dragState.hoveredWord !== wordEl) {
+        if (dragState.hoveredWord) dragState.hoveredWord.classList.remove("drag-over");
+        if (wordEl) wordEl.classList.add("drag-over");
+        dragState.hoveredWord = wordEl;
+      }
+    }, { passive: false });
+
+    function finishDrag(e, cancelled) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      var ds = dragState;
+      dragState = null;
+
+      if (ds.hoveredWord) ds.hoveredWord.classList.remove("drag-over");
+
+      var visualX = e.clientX;
+      var visualY = e.clientY - FINGER_OFFSET_Y;
+      var targetWord = cancelled ? null : findWordAt(visualX, visualY);
+
+      if (targetWord) {
+        var idx = parseInt(targetWord.getAttribute("data-idx"), 10);
+        var ok = checkDrop(ds.letter, idx, targetWord, ds.sourceTile);
+        if (ok) {
+          ds.sourceTile.classList.remove("dragging-source");
+          if (ds.clone.parentNode) ds.clone.parentNode.removeChild(ds.clone);
+          return;
+        }
+      }
+
+      // Yanlış hedef veya boşluk: Harfi yuvasına geri uçur
+      var dest = ds.sourceTile.getBoundingClientRect();
+      ds.clone.style.transition = "left 0.22s ease, top 0.22s ease, transform 0.22s ease, opacity 0.22s ease";
+      ds.clone.style.left = (dest.left + dest.width / 2) + "px";
+      ds.clone.style.top = (dest.top + dest.height / 2) + "px";
+      ds.clone.style.transform = "translate(-50%, -50%) scale(0.9)";
+      ds.clone.style.opacity = "0.2";
+
+      setTimeout(function () {
+        if (ds.clone && ds.clone.parentNode) ds.clone.parentNode.removeChild(ds.clone);
+        ds.sourceTile.classList.remove("dragging-source");
+      }, 220);
+    }
+
+    window.addEventListener("pointerup", function (e) { finishDrag(e, false); });
+    window.addEventListener("pointercancel", function (e) { finishDrag(e, true); });
+
+    /* =====================================================================
+       6. DOĞRULAMA, PUANLAMA VE TUR SONU KUTLAMASI
+       ===================================================================== */
+    function checkDrop(letter, wordIdx, wordEl, tileEl) {
+      var level = LEVELS[currentIndex];
+      var wObj = level.words[wordIdx];
+      if (!wObj) return false;
+
+      var alreadySolved = wordEl.classList.contains("solved");
+      var neededLetter = toTurkishUpper(wObj.text.charAt(0));
+
+      if (wObj.target && !alreadySolved && letter === neededLetter) {
+        playSound("correct");
+        wordEl.textContent = capitalizeTurkish(wObj.text);
+        wordEl.classList.add("solved");
+        tileEl.classList.add("used");
+
+        solvedCount++;
+        score += 10;
+        document.getElementById("score-val").textContent = score;
+        updateRemainingUI();
+
+        if (solvedCount === totalTargets) {
+          setTimeout(function () {
+            playSound("win");
+            launchConfetti();
+            showSummaryModal();
+          }, 420);
+        }
+        return true;
+      } else {
+        playSound("wrong");
+        wordEl.classList.remove("shake");
+        void wordEl.offsetWidth;
+        wordEl.classList.add("shake");
+
+        tileEl.classList.remove("shake");
+        void tileEl.offsetWidth;
+        tileEl.classList.add("shake");
+        return false;
+      }
+    }
+
+    function showSummaryModal() {
+      var level = LEVELS[currentIndex];
+      var correctedHTML = level.words.map(function (w) {
+        if (w.target) {
+          return '<span class="corrected-word">' + capitalizeTurkish(w.text) + '</span>';
+        }
+        return w.text;
+      }).join(" ");
+
+      var isLast = currentIndex === LEVELS.length - 1;
+      document.getElementById("modal-title").textContent = isLast ? "🏆 Tüm Metinler Bitti!" : "🎉 Harikasın!";
+      document.getElementById("corrected-box").innerHTML = correctedHTML;
+      document.getElementById("rule-box").textContent = "💡 " + level.rule;
+      document.getElementById("next-btn").textContent = isLast ? "Baştan Oyna 🔄" : "Sonraki Metin ➡️";
+      document.getElementById("summary-modal").classList.add("open");
+    }
+
+    function launchConfetti() {
+      var layer = document.getElementById("confetti-layer");
+      layer.innerHTML = "";
+      var colors = ["#f43f5e", "#38bdf8", "#fbbf24", "#4ade80", "#c084fc", "#fb923c"];
+      for (var i = 0; i < 60; i++) {
+        var p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = (Math.random() * 100) + "%";
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.animationDuration = (Math.random() * 1.4 + 1.8) + "s";
+        p.style.animationDelay = (Math.random() * 0.4) + "s";
+        layer.appendChild(p);
+      }
+      setTimeout(function () { layer.innerHTML = ""; }, 3600);
+    }
+
+    /* =====================================================================
+       7. BUTON ETKİLEŞİMLERİ VE BAŞLANGIÇ
+       ===================================================================== */
+    document.getElementById("sound-btn").addEventListener("click", function () {
+      soundOn = !soundOn;
+      this.textContent = soundOn ? "🔊" : "🔇";
+    });
+
+    document.getElementById("next-btn").addEventListener("click", function () {
+      if (currentIndex === LEVELS.length - 1) {
+        score = 0;
+        document.getElementById("score-val").textContent = "0";
+        loadLevel(0);
+      } else {
+        loadLevel(currentIndex + 1);
+      }
+    });
+
+    loadLevel(0);
+  </script>
+</body>
+</html>
